@@ -7,19 +7,32 @@
 // of reasoning (two at most). Gate: /output/entry.txt must be UTF-8 text of
 // 1-280 characters, not only whitespace.
 //
-// PRICE ANCHOR (re-checked at build time, 2026-12-06 ~10:16-10:19 WIB):
-// - Finnhub, Binance BTC/USDT: $44,234.88 as of 2026-12-06 03:16:44 UTC
-//   (10:16:44 WIB); day open $43,892.29 / high $45,427.81 / low $40,832.87;
-//   2026-12-05 close $45,028.17; 2026-12-04 close $45,500; 5 sessions -24.47%.
-// - Cross-checks, same search round: Blockdeck $43,700.00; MetaMask $43,440.00
-//   (-2.03%); CoinGecko-basis $43,138.23 (2026-12-06); gold-pricex $43,548.00,
-//   24h range $41,034-$45,275. All sources agree inside $43.1k-$44.2k.
+// PRICE ANCHOR (R4 re-check, Finnhub snapshots 2026-12-06 11:28:38 UTC and
+// 11:43:45 UTC; R3 independently verified the same figures):
+// - Finnhub, Binance BTC/USDT: $45,107.06 as of 2026-12-06 11:43:45 UTC;
+//   Dec 6 day open $43,832.33 / high $45,400 / low $40,832.87.
+// - Dec 5 daily bar (Finnhub): open $45,500 / high $45,937.50 / low
+//   $40,832.87 / CLOSE $43,078.71. Dec 4 close $45,500. 5 sessions -26.45%.
 // - Finnhub is the primary anchor because its venue (Binance BTC/USDT) is
-//   exactly the competition's pricing venue. The coordinator's starting anchor
-//   (CoinGecko ~09:50 WIB, $43,813, 24h +0.17%) was a starting point only.
-// - Champion price $44,500 is +0.60% above the $44,234.88 anchor: a small
-//   bounce, inside the day's $40,833-$45,428 range, below the Dec 5 close
-//   magnet ($45,028). Self-consistent with the re-checked price.
+//   exactly the competition's pricing venue.
+//
+// R3 CORRECTIONS (the R2 header above this block in git history was wrong):
+// - F1: R2 claimed "2026-12-05 close $45,028.17" and used a "pull toward the
+//   December 5 close" as the magnet lifting price UP to $44,500. $45,028.17
+//   was CoinGecko's Dec 5 00:00 reading, NOT the close. The real Dec 5 close
+//   is $43,078.71 — BELOW spot — so that magnet pulls DOWN and cannot
+//   produce an up-call. Every Dec-5-close-magnet candidate (C1/C2/C15) is
+//   eliminated on facts, including the original C1 champion.
+// - F2: the $40,833 low was printed on Saturday Dec 5 (13:09 UTC, Binance;
+//   lowest since January 2024), not on Dec 6. The champion now calls it
+//   "the $40,833 December 5 low", not an "intraday low".
+// - F3: R2's "$44,200 reclaimed" had no sourced print. Replaced by the
+//   round $44,000 (sourced: TokenPost, $44,041 on Binance at 05:26 UTC
+//   Dec 6; Pluang, $44,570 at 09:57 UTC) and the $45,400 Dec 6 day high
+//   (Finnhub).
+// - Champion price $45,200 is +0.21% above the $45,107.06 re-check, just
+//   under the $45,400 day high: the smallest move in the bounce family,
+//   fully inside observed price action.
 //
 // CANDIDATE TOURNAMENT (16 candidates, measured with a script — node
 // /tmp/candidates.mjs; chars = [...text].length, words = whitespace split;
@@ -65,36 +78,56 @@
 //   magnet only — one thin mechanism) and C10 ("all the way back" to $45,500
 //   in ~21h after a -24.47% five-session slide — big move, thin mechanism)
 //   lose to C1, whose mechanism is entirely observed price action.
-// - FINAL: C1 vs C16 (same $44,500 price). C16 cites the real Thursday ETF
-//   outflow ($715.61M) but leans on the asserted "sellers exhausted" and its
-//   decimals read as extra sentence breaks; C1 names two observed levels
-//   (swept $40,833 low, reclaimed $44,200) + a flow (buyers defend the floor)
-//   + a magnet (December 5 close) with no asserted state. C1 wins.
-// - RUNNER-UP: C10 ($45,500 reclaim Dec 4 close, 154 chars). THIRD: C9.
+// - R2 FINAL (superseded by R4, see below): C1 beat C16 (same $44,500
+//   price) and was crowned on the Dec-5-close magnet. That magnet rested on
+//   the false $45,028.17 "close" (R3 finding F1) and is void.
 //
-// CHAMPION (script-measured: 202 characters, 33 words, 2 sentences):
-//   "Bitcoin closes at $44,500. After sweeping the $40,833 intraday low and
-//   reclaiming $44,200, buyers defend the reclaimed floor and the pull toward
-//   the December 5 close carries BTC to $44,500 by 00:00 UTC."
-// - Exactly ONE call price ($44,500, stated twice as the same number —
-//   repetition, not several prices). Reference levels ($40,833, $44,200) are
-//   framed as past price action, not alternative calls, per criterion 3's
-//   explicit demand to name a concrete level.
+// R4 RE-RUN (2026-12-06, on the corrected anchors in the PRICE ANCHOR block
+// above; R3 independently re-derived the same outcome):
+// - Killed on facts (F1): C1, C2, C15 — every line whose mechanism is the
+//   December 5 close. The real close ($43,078.71) is below spot, so the
+//   magnet points the wrong way; C2's "$45,028 exact repeat" premise is
+//   simply false.
+// - Killed on facts (F2/F3): any wording that calls $40,833 a Dec 6
+//   intraday low, or cites $44,200 as a reclaimed level (no sourced print).
+// - Survivors: C9 ($44,000 round-number magnet — now backed by sourced
+//   prints above $44,000 on Dec 6), C10 ($45,500 = the real Dec 4 close,
+//   but the call must first clear the $45,400 day high — a bigger move on a
+//   thinner mechanism), and the new R4 line at $45,200.
+// - FINAL: the $45,200 line wins. Its call sits between spot ($45,107.06)
+//   and the day high ($45,400) — a +0.21% nudge, the smallest move in the
+//   bounce family — and its mechanism is entirely observed price action:
+//   the Dec 5 capitulation low was swept and left behind, $44,000 was
+//   reclaimed on sourced prints, and dip buyers defending $44,000 carry
+//   the close the short remaining distance. C9's single round-number
+//   magnet is thinner; C10 has to break the day high first.
+// - RUNNER-UP: C9. THIRD: C10.
+//
+// CHAMPION (R4, script-measured: 203 characters, 34 words, 2 sentences):
+//   "Bitcoin closes at $45,200. After sweeping the $40,833 December 5 low,
+//   BTC reclaimed $44,000 and holds below the $45,400 day high, and dip
+//   buyers defending $44,000 carry the close to $45,200 by 00:00 UTC."
+// - Exactly ONE call price ($45,200, stated twice as the same number —
+//   repetition, not several prices). Reference levels ($40,833 December 5
+//   low, $44,000 reclaimed round number, $45,400 day high) are framed as
+//   observed price action, not alternative calls, per criterion 3's
+//   explicit demand to name concrete levels.
 // - No hedging words (no maybe/could/possibly); price first, two sentences,
 //   readable in ~5 seconds; no charts, no extra analysis.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-// The champion entry. One exact price ($44,500) + one sentence of reasoning
-// (a second sentence carries the call itself; the brief allows two at most).
-// Price anchor: Finnhub Binance BTC/USDT $44,234.88, 2026-12-06 03:16:44 UTC
-// (10:16:44 WIB); cross-checked Blockdeck $43,700 / MetaMask $43,440 /
-// CoinGecko-basis $43,138.23, same search round. $44,500 = anchor +0.60%.
+// The champion entry (R4). One exact price ($45,200) + one sentence of
+// reasoning (a second sentence carries the call itself; the brief allows
+// two at most). Price anchor: Finnhub Binance BTC/USDT $45,107.06,
+// 2026-12-06 11:43:45 UTC; day high $45,400; December 5 low $40,832.87 and
+// close $43,078.71 (Finnhub daily bar). $45,200 = anchor +0.21%, just
+// under the day high. (R2's $44,500 line was voided by R3 finding F1.)
 const ENTRY =
-  "Bitcoin closes at $44,500. After sweeping the $40,833 intraday low and " +
-  "reclaiming $44,200, buyers defend the reclaimed floor and the pull toward " +
-  "the December 5 close carries BTC to $44,500 by 00:00 UTC.";
+  "Bitcoin closes at $45,200. After sweeping the $40,833 December 5 low, " +
+  "BTC reclaimed $44,000 and holds below the $45,400 day high, and dip " +
+  "buyers defending $44,000 carry the close to $45,200 by 00:00 UTC.";
 
 // Gate, mirrored from the kit (RULES.txt / competition.yaml): UTF-8 text of
 // 1 to 280 characters, not only whitespace. A second, independent check:
@@ -110,11 +143,11 @@ function gateCheck(text: string): void {
     throw new Error("gate: entry is only whitespace");
   }
   // Price tokens use strict thousands grouping so a trailing comma after a
-  // price (e.g. "$44,200, buyers...") is NOT swallowed into the token.
+  // price (e.g. "$44,000, and...") is NOT swallowed into the token.
   const prices = text.match(/\$\d{1,3}(?:,\d{3})*(?:\.\d+)?/g) ?? [];
-  const callPrices = prices.filter((p) => p === "$44,500");
-  if (callPrices.length < 1 || prices.some((p) => p !== "$44,500" && p !== "$40,833" && p !== "$44,200")) {
-    throw new Error("gate: entry must carry exactly one call price ($44,500)");
+  const callPrices = prices.filter((p) => p === "$45,200");
+  if (callPrices.length < 1 || prices.some((p) => p !== "$45,200" && p !== "$40,833" && p !== "$44,000" && p !== "$45,400")) {
+    throw new Error("gate: entry must carry exactly one call price ($45,200)");
   }
   const sentences = text.split(/[.!?]+/).filter((s) => s.trim().length > 0);
   if (sentences.length < 2 || sentences.length > 2) {
